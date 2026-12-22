@@ -1,0 +1,108 @@
+{
+  "log": {
+    "loglevel": "warning"
+  },
+  "inbounds": [
+    {
+      "tag": "tun-in",
+      "protocol": "tun",
+      "settings": {
+        "name": "KuncungWarp",
+        "mtu": 1500,
+        "autoSystemRoutingTable": [
+          "0.0.0.0/0",
+          "::/0"
+        ]
+      }
+    },
+    {
+      "tag": "socks-in",
+      "listen": "127.0.0.1",
+      "port": 10808,
+      "protocol": "socks",
+      "settings": {
+        "auth": "noauth",
+        "udp": true
+      }
+    },
+    {
+      "tag": "http-in",
+      "listen": "127.0.0.1",
+      "port": 10809,
+      "protocol": "http",
+      "settings": {}
+    }
+  ],
+  "outbounds": [
+    {
+      "tag": "warp-masque",
+      "protocol": "masque",
+      "settings": {
+        "address": "162.159.198.2",
+        "port": 443,
+        "remoteDNS": [
+          "1.1.1.1",
+          "1.0.0.1"
+        ]
+      },
+      "streamSettings": {
+        "network": "masque",
+        "security": "tls",
+        "masqueSettings": {
+          "warp": {
+            "privateKey": "MHcCAQEEIGrwfeGeNcr5jy+7F0F687LkzvScCgjsLmp9U1US2Xa2oAoGCCqGSM49AwEHoUQDQgAEXukX+ZbgenSVJS2RMyPPtnBdhNMbBdxOlASwMZYPqH6gOHJ4FhARfG9d9ntjhMpVG3EIlh8L7JqJmztYSN/cMQ==",
+            "publicKey": "-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEIaU7MToJm9NKp8YfGxR6r+/h4mcG\n7SxI8tsW8OR1A5tv/zCzVbCRRh2t87/kxnP6lAy0lkr7qYwu+ox+k3dr6w==\n-----END PUBLIC KEY-----\n",
+            "address": [
+              "172.16.0.2/32",
+              "2606:4700:110:82dd:e435:a50d:9065:d381/128"
+            ]
+          }
+        },
+        "tlsSettings": {
+          "serverName": "a-trust.at",
+          "alpn": [
+            "h2"
+          ],
+          "fingerprint": "chrome"
+        }
+      }
+    },
+    {
+      "tag": "direct",
+      "protocol": "freedom",
+      "settings": {}
+    },
+    {
+      "tag": "block",
+      "protocol": "blackhole",
+      "settings": {}
+    }
+  ],
+  "routing": {
+    "domainStrategy": "IPIfNonMatch",
+    "rules": [
+      {
+        "type": "field",
+        "ip": [
+          "10.0.0.0/8",
+          "172.16.0.0/12",
+          "192.168.0.0/16",
+          "127.0.0.0/8",
+          "169.254.0.0/16",
+          "224.0.0.0/4",
+          "255.255.255.255/32"
+        ],
+        "outboundTag": "direct"
+      },
+      {
+        "type": "field",
+        "inboundTag": [
+          "tun-in",
+          "socks-in",
+          "http-in"
+        ],
+        "outboundTag": "warp-masque"
+      }
+    ]
+  }
+}

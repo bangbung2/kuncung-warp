@@ -1,6 +1,6 @@
 # Kuncung Warp
 
-Aplikasi VPN **WARP super ringan** untuk Android — engine Xray-core (protokol MASQUE) + `VpnService`, dibangun tanpa Gradle (build pipeline langsung: aapt2 → javac → d8 → apksigner).
+Aplikasi VPN **WARP super ringan** — engine Xray-core (protokol MASQUE) untuk **Android** (`VpnService`, tanpa Gradle: aapt2 → javac → d8 → apksigner) dan **Windows x64** (TUN wintun).
 
 ## Fitur
 
@@ -19,7 +19,11 @@ Prasyarat: Go 1.27+, Android SDK (build-tools 34, platform 34), NDK r27, JDK 21.
 ./build.sh
 ```
 
-Output: `build/KuncungWarp.apk` (arm64-v8a, minSdk 21 / Android 5.0).
+Output:
+
+- `build/KuncungWarp.apk` — **universal** (arm64-v8a + armeabi-v7a)
+- `build/KuncungWarp-v7a.apk` — **armeabi-v7a** saja (HP 32-bit lama)
+- `build/KuncungWarp-windows-x64.zip` — **Windows x64** (`xray` + `wintun` + `config.json` + `Jalankan`)
 
 ## Install
 
