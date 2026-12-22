@@ -23,6 +23,7 @@ Output:
 
 - `build/KuncungWarp.apk` — **universal** (arm64-v8a + armeabi-v7a)
 - `build/KuncungWarp-v7a.apk` — **armeabi-v7a** saja (HP 32-bit lama)
+- `build/KuncungWarp-v8a.apk` — **arm64-v8a** saja (HP 64-bit modern, paling ringan)
 - `build/KuncungWarp-windows-x64.zip` — **Windows x64** (`xray` + `wintun` + `config.json` + `Jalankan`)
 
 ## Install
