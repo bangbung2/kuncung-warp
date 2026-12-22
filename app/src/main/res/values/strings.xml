@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Kuncung Warp</string>
+    <string name="status_disconnected">Terputus</string>
+    <string name="connect">Hubungkan</string>
+</resources>
