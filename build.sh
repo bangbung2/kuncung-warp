@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build Kuncung Warp tanpa Gradle:
 #   Go c-shared (arm64 + armeabi-v7a) -> aapt2 -> javac -> d8
-#   -> APK universal + APK v7a -> apksigner
+#   -> APK universal + APK v7a + APK v8a -> apksigner
 #   + paket Windows (xray.exe + wintun.dll + config + bat)
 set -euo pipefail
 
@@ -72,7 +72,7 @@ jar cf "$OUT/classes.jar" -C "$OUT/classes" .
 "$BT/d8" --release --lib "$PLATFORM" --min-api 21 \
   --output "$OUT/dex" "$OUT/classes.jar"
 
-echo "== [8/10] Susun APK universal + v7a =="
+echo "== [8/10] Susun APK universal + v7a + v8a =="
 python3 - "$OUT" <<'PYEOF'
 import sys, zipfile, shutil, os
 out = sys.argv[1]
@@ -97,11 +97,20 @@ with zipfile.ZipFile(v, "a", zipfile.ZIP_DEFLATED) as z:
     z.write(dex, "classes.dex")
     z.write(so32, "lib/armeabi-v7a/libkuncungwarp.so")
 print("v7a: classes.dex + armeabi-v7a")
+
+# v8a (arm64) only
+a64 = os.path.join(out, "app-unsigned-v8a.apk")
+shutil.copy(base, a64)
+with zipfile.ZipFile(a64, "a", zipfile.ZIP_DEFLATED) as z:
+    z.write(dex, "classes.dex")
+    z.write(so64, "lib/arm64-v8a/libkuncungwarp.so")
+print("v8a: classes.dex + arm64-v8a")
 PYEOF
 
-echo "== [9/10] zipalign + sign (2 APK) =="
+echo "== [9/10] zipalign + sign (3 APK) =="
 "$BT/zipalign" -f 4 "$OUT/app-unsigned.apk" "$OUT/app-aligned.apk"
 "$BT/zipalign" -f 4 "$OUT/app-unsigned-v7a.apk" "$OUT/app-aligned-v7a.apk"
+"$BT/zipalign" -f 4 "$OUT/app-unsigned-v8a.apk" "$OUT/app-aligned-v8a.apk"
 KS="$ROOT/kuncung.keystore"
 if [ ! -f "$KS" ]; then
   keytool -genkeypair -keystore "$KS" -alias kuncung \
@@ -109,15 +118,19 @@ if [ ! -f "$KS" ]; then
     -storepass kuncung123 -keypass kuncung123 \
     -dname "CN=Kuncung Warp, O=Personal" >/dev/null 2>&1
 fi
-rm -f "$OUT/KuncungWarp.apk" "$OUT/KuncungWarp-v7a.apk"
+rm -f "$OUT/KuncungWarp.apk" "$OUT/KuncungWarp-v7a.apk" "$OUT/KuncungWarp-v8a.apk"
 "$BT/apksigner" sign --ks "$KS" \
   --ks-pass pass:kuncung123 --key-pass pass:kuncung123 \
   --out "$OUT/KuncungWarp.apk" "$OUT/app-aligned.apk"
 "$BT/apksigner" sign --ks "$KS" \
   --ks-pass pass:kuncung123 --key-pass pass:kuncung123 \
   --out "$OUT/KuncungWarp-v7a.apk" "$OUT/app-aligned-v7a.apk"
+"$BT/apksigner" sign --ks "$KS" \
+  --ks-pass pass:kuncung123 --key-pass pass:kuncung123 \
+  --out "$OUT/KuncungWarp-v8a.apk" "$OUT/app-aligned-v8a.apk"
 "$BT/apksigner" verify "$OUT/KuncungWarp.apk" >/dev/null && echo "sign OK: universal"
 "$BT/apksigner" verify "$OUT/KuncungWarp-v7a.apk" >/dev/null && echo "sign OK: v7a"
+"$BT/apksigner" verify "$OUT/KuncungWarp-v8a.apk" >/dev/null && echo "sign OK: v8a"
 
 echo "== [10/10] Paket Windows (xray.exe + wintun + config) =="
 WIN="$OUT/win"
@@ -156,4 +169,4 @@ PYEOF
 
 echo
 echo "DONE:"
-ls -la "$OUT/KuncungWarp.apk" "$OUT/KuncungWarp-v7a.apk" "$OUT/KuncungWarp-windows-x64.zip"
+ls -la "$OUT/KuncungWarp.apk" "$OUT/KuncungWarp-v7a.apk" "$OUT/KuncungWarp-v8a.apk" "$OUT/KuncungWarp-windows-x64.zip"
