@@ -1,0 +1,45 @@
+diff --git a/include/warpmux/masque.h b/include/warpmux/masque.h
+index 1c0b99d..aec60c2 100644
+--- a/include/warpmux/masque.h
++++ b/include/warpmux/masque.h
+@@ -58,6 +58,8 @@ wm_error_t      wm_masque_h2_send_ip(wm_masque_h2_t *s, const uint8_t *pkt, size
+ int             wm_masque_h2_pump(wm_masque_h2_t *s);
+ int             wm_masque_h2_status(const wm_masque_h2_t *s);
+ void            wm_masque_h2_close(wm_masque_h2_t *s);
++/* SHA-256 dari SPKI sertifikat peer (untuk pinning WARP endpoint). 0 = sukses. */
++int             wm_masque_h2_peer_spki(const wm_masque_h2_t *s, uint8_t out[32]);
+ 
+ /* MASQUE HTTP/3 CONNECT-IP session (QUIC + HTTP/3 Datagrams) */
+ typedef struct {
+diff --git a/src/net/socket.c b/src/net/socket.c
+index 06ee628..7f0705f 100644
+--- a/src/net/socket.c
++++ b/src/net/socket.c
+@@ -260,6 +260,11 @@ wm_sock_t wm_tcp_connect(const char *host, uint16_t port, int timeout_ms, wm_err
+             continue;
+         }
+         wm_egress_apply(sock);
++        /* Kuncung Warp: hook VpnService.protect() (Android) sebelum connect */
++        {
++            extern void (*kw_socket_hook)(int);
++            if (kw_socket_hook) kw_socket_hook((int)sock);
++        }
+ 
+         if (timeout_ms > 0) {
+             set_nonblocking(sock, true);
+diff --git a/src/tunnel/masque_h2.c b/src/tunnel/masque_h2.c
+index 7dcb5bc..62d6b6f 100644
+--- a/src/tunnel/masque_h2.c
++++ b/src/tunnel/masque_h2.c
+@@ -642,6 +642,11 @@ void wm_masque_h2_close(wm_masque_h2_t *s) {
+     free(s);
+ }
+ 
++int wm_masque_h2_peer_spki(const wm_masque_h2_t *s, uint8_t out[32]) {
++    if (s == NULL || s->tls == NULL || out == NULL) return -1;
++    return wm_tls_peer_spki(s->tls, out);
++}
++
+ #else
+ 
+ bool wm_masque_h2_supported(void) { return false; }
