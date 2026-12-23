@@ -15,6 +15,12 @@ Aplikasi VPN **WARP super ringan** — engine Xray-core (protokol MASQUE) untuk 
 
 Prasyarat: Go 1.27+, Android SDK (build-tools 34, platform 34), NDK r27, JDK 21.
 
+Build lite (engine C native — butuh cmake untuk BoringSSL sekali jalan):
+
+```bash
+./build-lite.sh
+```
+
 ```bash
 ./build.sh
 ```
@@ -25,6 +31,7 @@ Output:
 - `build/KuncungWarp-v7a.apk` — **armeabi-v7a** saja (HP 32-bit lama)
 - `build/KuncungWarp-v8a.apk` — **arm64-v8a** saja (HP 64-bit modern, paling ringan)
 - `build/KuncungWarp-windows-x64.zip` — **Windows x64** (`xray` + `wintun` + `config.json` + `Jalankan`)
+- `build/KuncungWarp-lite.apk` — **LITE**: engine C native (MASQUE H2 tanpa Xray/Go), arm64, ~1,4 MB
 
 ## Install
 

@@ -19,4 +19,11 @@ public final class XrayCore {
 
     /** Error terakhir ("" bila tidak ada). */
     public static native String nativeLastError();
+
+    /**
+     * 1 bila build punya inbound SOCKS/HTTP (warmup cek IP jalan).
+     * Build lite (engine native) mengembalikan 0; build penuh (Xray) tidak
+     * mengekspor metode ini → UnsatisfiedLinkError ditangkap pemanggil.
+     */
+    public static native int nativeHasProxy();
 }

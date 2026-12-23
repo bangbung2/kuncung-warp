@@ -122,7 +122,9 @@ public class MainActivity extends Activity {
             if (WarpVpnService.isWarmDone()) {
                 String ip = WarpVpnService.getExitIp();
                 ipView.setText(ip.isEmpty()
-                        ? "Gagal cek IP"
+                        ? (WarpVpnService.isLiteMode()
+                                ? "WARP aktif (tunnel teruji)"
+                                : "Gagal cek IP")
                         : "IP: " + ip + "  |  WARP aktif");
             } else {
                 ipView.setText("Memeriksa IP...");

@@ -41,6 +41,7 @@ public class WarpVpnService extends VpnService {
     private static volatile String sLastError = "";
     private static volatile String sExitIp = "";
     private static volatile boolean sWarmDone = false;
+    private static volatile boolean sLite = false; /* engine tanpa proxy lokal */
     private static volatile int sGen = 0;
 
     private ParcelFileDescriptor mTun = null;
@@ -62,6 +63,10 @@ public class WarpVpnService extends VpnService {
 
     public static boolean isWarmDone() {
         return sWarmDone;
+    }
+
+    public static boolean isLiteMode() {
+        return sLite;
     }
 
     /** Dipanggil dari kode native (JNI) untuk mengecualikan fd dari VPN. */
@@ -136,6 +141,7 @@ public class WarpVpnService extends VpnService {
             }
             sExitIp = "";
             sWarmDone = false;
+            sLite = false;
             mUserStopped = false;
             sRunning = true;
             // Notifikasi via startForeground (lebih aman dari nm.notify),
@@ -173,6 +179,20 @@ public class WarpVpnService extends VpnService {
      * Mengisi sExitIp / sWarmDone; dibatalkan bila VPN berhenti (gen beda).
      */
     private void startWarmup(final int gen) {
+        boolean hasProxy;
+        try {
+            hasProxy = XrayCore.nativeHasProxy() != 0;
+        } catch (UnsatisfiedLinkError e) {
+            hasProxy = true; /* build penuh (Xray): selalu ada proxy :10809 */
+        }
+        if (!hasProxy) {
+            /* Engine lite: nativeStart sukses = handshake + tunnel terbukti;
+             * tidak ada proxy lokal untuk cek IP → langsung selesai. */
+            sLite = true;
+            sExitIp = "";
+            sWarmDone = true;
+            return;
+        }
         new Thread(() -> {
             for (int attempt = 0; attempt < 5; attempt++) {
                 if (gen != sGen || !sRunning) {

@@ -1,0 +1,30 @@
+Kuncung Warp native-lite — Atribusi
+===================================
+
+Bagian dari proyek ini diadaptasi dari:
+
+  warpmux (https://github.com/onmux/warpmux)
+  Licensed under the Apache License, Version 2.0
+  Lihat https://www.apache.org/licenses/LICENSE-2.0
+
+  Modul yang dipakai (dengan modifikasi kecil):
+    - src/tunnel/masque_h2.c  (session MASQUE HTTP/2 CONNECT-IP + kapsul)
+    - src/crypto/tls.c        (TLS 1.3 + mTLS via BoringSSL)
+    - src/crypto/keys.c       (derive sertifikat self-signed P-256)
+    - src/core/base.c         (utilitas log/error)
+    - src/net/socket.c        (TCP connect)
+    - third_party/cjson/      (parser JSON, MIT)
+    - include/warpmux/*.h
+
+  Modifikasi:
+    - src/net/socket.c: tambah hook kw_socket_hook() sebelum connect()
+      (dipakai untuk VpnService.protect() di Android)
+    - src/tunnel/masque_h2.c + include/warpmux/masque.h:
+      tambah wm_masque_h2_peer_spki() untuk pinning SPKI endpoint
+
+Library statis yang ikut tertaut:
+  - BoringSSL  (https://github.com/google/boringssl) — Apache-2.0 / ISC / OpenSSL
+  - nghttp2    (https://github.com/nghttp2/nghttp2)   — MIT
+  - cJSON      (https://github.com/DaveGamble/cJSON)  — MIT
+
+Hak cipta pemilik masing-masing library tetap berlaku sesuai lisensinya.
